@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Carsenal</title>
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%20%22Carsenal%22%2C%20%22short_name%22%3A%20%22Carsenal%22%2C%20%22start_url%22%3A%20%22.%22%2C%20%22display%22%3A%20%22standalone%22%2C%20%22background_color%22%3A%20%22%230E1912%22%2C%20%22theme_color%22%3A%20%22%230E1912%22%2C%20%22orientation%22%3A%20%22portrait%22%7D">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Carsenal">
+<meta name="theme-color" content="#0E1912">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #0E1912; }
+  body {
+    font-family: -apple-system, 'Segoe UI', Roboto, Inter, sans-serif;
+    color: #EDEAE0; min-height: 100vh; padding-bottom: 84px;
+    background-image: radial-gradient(circle at 50% 0%, #16241B 0%, #0E1912 55%);
+  }
+  .disp { font-family: Georgia, 'Times New Roman', serif; font-weight: 700; letter-spacing: 0.3px; }
+  ::-webkit-scrollbar { display: none; }
+  input, select, textarea { font-family: inherit; }
+  button { cursor: pointer; font-family: inherit; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid #E3A73C; outline-offset: 1px; }
+
+  .topbar { padding: 20px 16px 12px; border-bottom: 1px solid #22301F; display: flex; align-items: baseline; justify-content: space-between; }
+  .brand { font-size: 22px; }
+  .brand .accent { color: #E3A73C; }
+  .subbrand { font-size: 11px; color: #90A192; letter-spacing: 0.5px; }
+
+  .chips { display: flex; gap: 8px; padding: 14px 16px; overflow-x: auto; }
+  .chip { flex: 0 0 auto; padding: 8px 14px; border-radius: 999px; border: 1px solid #2C3E30; background: #16241B; color: #C7D2C9; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .chip.active { border-color: #E3A73C; background: #2A2313; color: #E3A73C; }
+  .chip-add { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 999px; border: 1px dashed #3A4E3D; background: transparent; color: #90A192; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+
+  .content { padding: 4px 16px 24px; }
+  .section-title { font-size: 15px; margin: 10px 0 12px; color: #C7D2C9; }
+
+  .field { margin-bottom: 10px; }
+  .label { font-size: 11px; color: #90A192; display: block; margin-bottom: 4px; }
+  .input, select.input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #2C3E30; background: #0E1912; color: #EDEAE0; font-size: 14px; }
+  .row2 { display: flex; gap: 8px; margin-bottom: 10px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+
+  .btn-primary { width: 100%; padding: 14px; border-radius: 12px; border: none; background: #E3A73C; color: #1A1408; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn-ghost { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px dashed #3A4E3D; background: transparent; color: #90A192; font-size: 12px; font-weight: 600; text-align: left; margin-bottom: 12px; }
+  .btn-mini { padding: 10px; border-radius: 10px; border: none; background: #2A2313; color: #E3A73C; font-weight: 700; font-size: 13px; width: 100%; }
+
+  .qp-box { margin-bottom: 16px; background: #16241B; border: 1px solid #2C3E30; border-radius: 12px; padding: 12px; }
+  .qp-hint { font-size: 11px; color: #90A192; margin-bottom: 8px; line-height: 1.5; }
+  .qp-hint b { color: #C7D2C9; font-weight: 600; }
+
+  .ticket { display: flex; align-items: center; background: #16241B; border: 1px solid #2C3E30; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .ticket .op { flex: 1; }
+  .ticket .op .nm { font-size: 13px; font-weight: 600; }
+  .ticket .op .sub { font-size: 11px; color: #90A192; }
+  .ticket .score { font-size: 17px; margin-right: 10px; }
+  .ticket .del { background: none; border: none; color: #90A192; padding: 4px; font-size: 16px; }
+
+  .statgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+  .statcard { background: #16241B; border: 1px solid #2C3E30; border-radius: 12px; padding: 12px; }
+  .statcard .lb { font-size: 10px; color: #90A192; margin-bottom: 4px; }
+  .statcard .vl { font-size: 19px; }
+
+  .strength-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #1C2E22; border: 1px solid #2C3E30; border-radius: 10px; margin-bottom: 6px; }
+  .strength-row .ic { color: #E3A73C; font-size: 15px; }
+  .strength-row .nm { font-size: 13px; font-weight: 600; flex: 1; }
+  .strength-row .vl { font-size: 14px; color: #E3A73C; }
+
+  .barwrap { margin-bottom: 10px; }
+  .barwrap .bhead { display: flex; justify-content: space-between; font-size: 11px; color: #90A192; margin-bottom: 4px; }
+  .bartrack { background: #0E1912; border: 1px solid #2C3E30; border-radius: 6px; height: 10px; overflow: hidden; }
+  .barfill { height: 100%; background: #E3A73C; border-radius: 6px; }
+
+  .rankchips { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 14px; padding-bottom: 4px; }
+  .rankchip { flex: 0 0 auto; padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid #2C3E30; background: #16241B; color: #C7D2C9; }
+  .rankchip.active { border-color: #E3A73C; background: #2A2313; color: #E3A73C; }
+
+  .rankrow { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: #16241B; border: 1px solid #2C3E30; border-radius: 10px; text-align: left; width: 100%; margin-bottom: 6px; }
+  .rankrow .pos { font-size: 13px; color: #90A192; width: 18px; }
+  .rankrow .badge { width: 30px; height: 30px; border-radius: 8px; background: #0E1912; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #E3A73C; border: 1px solid #2C3E30; }
+  .rankrow .nm { flex: 1; font-size: 13px; font-weight: 600; }
+  .rankrow .vl { font-size: 14px; color: #E3A73C; }
+
+  .empty { color: #90A192; font-size: 13px; text-align: center; padding: 30px 0; }
+
+  .modal-bg { position: fixed; inset: 0; background: rgba(6,10,7,0.75); z-index: 50; display: flex; align-items: flex-end; }
+  .modal { background: #16241B; width: 100%; border-radius: 18px 18px 0 0; padding: 20px 16px 28px; border: 1px solid #2C3E30; border-bottom: none; }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .modal-title { font-size: 16px; }
+  .modal-close { background: none; border: none; color: #90A192; font-size: 18px; }
+
+  .toast { position: fixed; bottom: 92px; left: 50%; transform: translateX(-50%); background: #E3A73C; color: #1A1408; padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; z-index: 60; }
+
+  .bottomnav { position: fixed; bottom: 0; left: 0; right: 0; background: #12201A; border-top: 1px solid #22301F; display: flex; padding: 10px 12px 16px; gap: 6px; }
+  .navbtn { flex: 1; padding: 10px; border-radius: 10px; border: none; background: transparent; color: #90A192; font-size: 12px; font-weight: 700; letter-spacing: 0.3px; }
+  .navbtn.active { background: #1C2E22; color: #E3A73C; }
+  .offline-badge { font-size: 10px; color: #7C9184; text-align: center; padding: 6px 0 0; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const SEED_DATA = {"NEC": [{"type": "Amical", "opponent": "Seville", "corners": 5, "goalsAgainst": 2, "goalsFor": 1, "shots": 9, "shotsOnTarget": 3, "offside": 1, "fouls": 15, "cards": 3, "result": "Perdu"}, {"type": "EUROPA", "opponent": "Olypiakos", "corners": 5, "goalsAgainst": 0, "goalsFor": 0, "shots": 13, "shotsOnTarget": 4, "offside": 6, "fouls": 16, "cards": 1, "result": "Nul"}, {"type": "League", "opponent": "Telstar", "corners": 13, "goalsAgainst": 2, "goalsFor": 1, "shots": 27, "shotsOnTarget": 4, "offside": 2, "fouls": 12, "cards": 2, "result": "Perdu"}], "Trabzonspor": [{"type": "Amical", "opponent": "E Francfort", "corners": 1, "goalsAgainst": 3, "goalsFor": 0, "shots": 3, "shotsOnTarget": 1, "offside": 1, "fouls": 5, "cards": 1, "result": "Perdu"}, {"type": "Amical", "opponent": "AL Sadd", "corners": 8, "goalsAgainst": 1, "goalsFor": 0, "shots": 7, "shotsOnTarget": 3, "offside": 4, "fouls": 16, "cards": 2, "result": "Perdu"}, {"type": "Amical", "opponent": "udinese", "corners": 6, "goalsAgainst": 0, "goalsFor": 1, "shots": 8, "shotsOnTarget": 3, "offside": 3, "fouls": 10, "cards": 1, "result": "Gagné"}, {"type": "Amical", "opponent": "Goztepe", "corners": 5, "goalsAgainst": 2, "goalsFor": 1, "shots": 9, "shotsOnTarget": 3, "offside": 1, "fouls": 7, "cards": 1, "result": "Perdu"}], "Besiktas": [{"type": "EUROPA", "opponent": "Midtjylland", "corners": 5, "goalsAgainst": 0, "goalsFor": 1, "shots": 28, "shotsOnTarget": 7, "offside": 1, "fouls": 12, "cards": 0, "result": "Gagné"}, {"type": "EUROPA", "opponent": "Midtjylland", "corners": 1, "goalsAgainst": 0, "goalsFor": 2, "shots": 14, "shotsOnTarget": 4, "offside": 1, "fouls": 18, "cards": 3, "result": "Gagné"}, {"type": "EUROPA", "opponent": "H.Kralove", "corners": 4, "goalsAgainst": 0, "goalsFor": 1, "shots": 22, "shotsOnTarget": 5, "offside": 0, "fouls": 6, "cards": 3, "result": "Gagné"}], "KRasnodar": [{"type": "League", "opponent": "RUBIN", "corners": 4, "goalsAgainst": 1, "goalsFor": 3, "shots": 19, "shotsOnTarget": 8, "offside": 5, "fouls": 14, "cards": 3, "result": "Gagné"}, {"type": "League", "opponent": "Fakel", "corners": 2, "goalsAgainst": 2, "goalsFor": 3, "shots": 11, "shotsOnTarget": 5, "offside": 2, "fouls": 11, "cards": 4, "result": "Gagné"}, {"type": "COUPE", "opponent": "Akhmat", "corners": 6, "goalsAgainst": 1, "goalsFor": 1, "shots": 16, "shotsOnTarget": 7, "offside": 0, "fouls": 11, "cards": 1, "result": "Nul"}, {"type": "League", "opponent": "Spartak Moscou", "corners": 7, "goalsAgainst": 1, "goalsFor": 2, "shots": 16, "shotsOnTarget": 4, "offside": 2, "fouls": 15, "cards": 3, "result": "Gagné"}], "LOKOMOTIV": [{"type": "Amical", "opponent": "CSKA Moscou", "corners": 6, "goalsAgainst": 0, "goalsFor": 1, "shots": 13, "shotsOnTarget": 7, "offside": 2, "fouls": 17, "cards": 3, "result": "Gagné"}, {"type": "League", "opponent": "Akhmat", "corners": 2, "goalsAgainst": 1, "goalsFor": 1, "shots": 16, "shotsOnTarget": 2, "offside": 2, "fouls": 20, "cards": 3, "result": "Nul"}, {"type": "League", "opponent": "dynamo Makh", "corners": 9, "goalsAgainst": 2, "goalsFor": 1, "shots": 13, "shotsOnTarget": 5, "offside": 1, "fouls": 11, "cards": 2, "result": "Perdu"}, {"type": "COUPE", "opponent": "CSKA Moscou", "corners": 5, "goalsAgainst": 1, "goalsFor": 1, "shots": 12, "shotsOnTarget": 4, "offside": 2, "fouls": 10, "cards": 1, "result": "Nul"}, {"type": "League", "opponent": "Akron", "corners": 2, "goalsAgainst": 0, "goalsFor": 0, "shots": 23, "shotsOnTarget": 3, "offside": 2, "fouls": 14, "cards": 4, "result": "Nul"}], "Twente": [{"type": "Amical", "opponent": "FC Emmen", "corners": null, "goalsAgainst": 0, "goalsFor": 3, "shots": null, "shotsOnTarget": null, "offside": null, "fouls": null, "cards": null, "result": "Gagné"}, {"type": "CONFERENCE", "opponent": "Ferencvarsos", "corners": 8, "goalsAgainst": 2, "goalsFor": 2, "shots": 21, "shotsOnTarget": 4, "offside": 1, "fouls": 13, "cards": 3, "result": "Nul"}, {"type": "Amical", "opponent": "Racing Genk", "corners": 10, "goalsAgainst": 2, "goalsFor": 1, "shots": 16, "shotsOnTarget": 4, "offside": 0, "fouls": 12, "cards": 1, "result": "Perdu"}, {"type": "CONFERENCE", "opponent": "Dunajska", "corners": 7, "goalsAgainst": 0, "goalsFor": 6, "shots": 20, "shotsOnTarget": 10, "offside": 1, "fouls": 12, "cards": 1, "result": "Gagné"}, {"type": "League", "opponent": "Heerenveen", "corners": 8, "goalsAgainst": 1, "goalsFor": 0, "shots": 18, "shotsOnTarget": 3, "offside": 2, "fouls": 7, "cards": 1, "result": "Perdu"}], "Bournemouth": [{"type": "Amical", "opponent": "Saint-Pauli", "corners": 6, "goalsAgainst": 1, "goalsFor": 4, "shots": 15, "shotsOnTarget": 6, "offside": 3, "fouls": 13, "cards": 0, "result": "Gagné"}, {"type": "Amical", "opponent": "Augsbourg", "corners": null, "goalsAgainst": 2, "goalsFor": 4, "shots": null, "shotsOnTarget": null, "offside": null, "fouls": null, "cards": null, "result": "Gagné"}, {"type": "Amical", "opponent": "Genoa", "corners": null, "goalsAgainst": 1, "goalsFor": 10, "shots": null, "shotsOnTarget": null, "offside": null, "fouls": null, "cards": null, "result": "Gagné"}, {"type": "Amical", "opponent": "BETIS", "corners": 3, "goalsAgainst": 2, "goalsFor": 2, "shots": 8, "shotsOnTarget": 6, "offside": 2, "fouls": 7, "cards": 1, "result": "Nul"}], "BENFICA": [{"type": "Amical", "opponent": "flamengo RJ", "corners": 6, "goalsAgainst": 2, "goalsFor": 1, "shots": 1, "shotsOnTarget": 1, "offside": 0, "fouls": null, "cards": 0, "result": "Perdu"}, {"type": "Amical", "opponent": "Villarreal CF", "corners": 3, "goalsAgainst": 0, "goalsFor": 2, "shots": 13, "shotsOnTarget": 7, "offside": 1, "fouls": 17, "cards": 1, "result": "Gagné"}, {"type": "EUROPA", "opponent": "Saint-Gall", "corners": 6, "goalsAgainst": 2, "goalsFor": 1, "shots": 14, "shotsOnTarget": 4, "offside": 0, "fouls": 13, "cards": 1, "result": "Perdu"}, {"type": "Amical", "opponent": "Belenenses", "corners": 4, "goalsAgainst": 1, "goalsFor": 5, "shots": 15, "shotsOnTarget": 6, "offside": 1, "fouls": 9, "cards": 0, "result": "Gagné"}, {"type": "EUROPA", "opponent": "Saint-Gall", "corners": 9, "goalsAgainst": 0, "goalsFor": 5, "shots": 25, "shotsOnTarget": 10, "offside": 3, "fouls": 5, "cards": 0, "result": "Gagné"}, {"type": "EUROPA", "opponent": "hearts", "corners": 6, "goalsAgainst": 1, "goalsFor": 6, "shots": 24, "shotsOnTarget": 11, "offside": 2, "fouls": 12, "cards": 2, "result": "Gagné"}], "GETAFE": [{"type": "Amical", "opponent": "Tenerife", "corners": 4, "goalsAgainst": 1, "goalsFor": 2, "shots": 7, "shotsOnTarget": 3, "offside": 0, "fouls": null, "cards": 3, "result": "Gagné"}, {"type": "Amical", "opponent": "Real Valladolid", "corners": null, "goalsAgainst": 0, "goalsFor": 0, "shots": null, "shotsOnTarget": null, "offside": null, "fouls": null, "cards": null, "result": "Nul"}, {"type": "Amical", "opponent": "Atletico Madrid", "corners": null, "goalsAgainst": 4, "goalsFor": 1, "shots": null, "shotsOnTarget": null, "offside": null, "fouls": null, "cards": null, "result": "Perdu"}, {"type": "Amical", "opponent": "Monaco", "corners": 3, "goalsAgainst": 1, "goalsFor": 0, "shots": 6, "shotsOnTarget": 2, "offside": 1, "fouls": 19, "cards": 2, "result": "Perdu"}, {"type": "Amical", "opponent": "Tottenham", "corners": 1, "goalsAgainst": 1, "goalsFor": 1, "shots": 5, "shotsOnTarget": 1, "offside": 1, "fouls": 13, "cards": 1, "result": "Nul"}], "Betis": [{"type": "Amical", "opponent": "Sportfreunde Lotte", "corners": null, "goalsAgainst": 0, "goalsFor": 3, "shots": null, "shotsOnTarget": null, "offside": null, "fouls": null, "cards": null, "result": "Gagné"}, {"type": "Amical", "opponent": "Huelva", "corners": 3, "goalsAgainst": 0, "goalsFor": 1, "shots": 13, "shotsOnTarget": 3, "offside": 0, "fouls": null, "cards": 0, "result": "Gagné"}, {"type": "Amical", "opponent": "Grenade", "corners": null, "goalsAgainst": 1, "goalsFor": 0, "shots": null, "shotsOnTarget": null, "offside": null, "fouls": null, "cards": null, "result": "Perdu"}, {"type": "Amical", "opponent": "Lyon", "corners": 5, "goalsAgainst": 0, "goalsFor": 4, "shots": 12, "shotsOnTarget": 5, "offside": 1, "fouls": 10, "cards": 0, "result": "Gagné"}, {"type": "Amical", "opponent": "almeria", "corners": 3, "goalsAgainst": 0, "goalsFor": 1, "shots": 10, "shotsOnTarget": 4, "offside": 8, "fouls": 24, "cards": 0, "result": "Gagné"}, {"type": "Amical", "opponent": "Arsenal", "corners": 2, "goalsAgainst": 1, "goalsFor": 3, "shots": 10, "shotsOnTarget": 7, "offside": 0, "fouls": 14, "cards": 0, "result": "Gagné"}, {"type": "Amical", "opponent": "BOURNEMOUTH", "corners": 4, "goalsAgainst": 2, "goalsFor": 2, "shots": 16, "shotsOnTarget": 5, "offside": 1, "fouls": 7, "cards": 2, "result": "Nul"}], "VILLARREAL": [{"type": "Amical", "opponent": "PSV Eindhoven", "corners": 2, "goalsAgainst": 1, "goalsFor": 3, "shots": 21, "shotsOnTarget": 10, "offside": 3, "fouls": null, "cards": null, "result": "Gagné"}, {"type": "Amical", "opponent": "LENS", "corners": 5, "goalsAgainst": 3, "goalsFor": 1, "shots": 13, "shotsOnTarget": 5, "offside": 2, "fouls": 15, "cards": 4, "result": "Perdu"}, {"type": "Amical", "opponent": "Levente", "corners": 5, "goalsAgainst": 0, "goalsFor": 1, "shots": 10, "shotsOnTarget": 6, "offside": 2, "fouls": 15, "cards": 0, "result": "Gagné"}, {"type": "Amical", "opponent": "Galatasaray", "corners": 7, "goalsAgainst": 1, "goalsFor": 2, "shots": 21, "shotsOnTarget": 11, "offside": 1, "fouls": 25, "cards": 1, "result": "Gagné"}], "SUNDERLAND": [{"type": "Amical", "opponent": "Liverpool", "corners": 1, "goalsAgainst": 4, "goalsFor": 2, "shots": 11, "shotsOnTarget": 5, "offside": 1, "fouls": 9, "cards": 1, "result": "Perdu"}, {"type": "Amical", "opponent": "Leeds united", "corners": null, "goalsAgainst": 1, "goalsFor": 0, "shots": null, "shotsOnTarget": null, "offside": null, "fouls": null, "cards": null, "result": "Perdu"}, {"type": "Amical", "opponent": "Wrexham", "corners": 5, "goalsAgainst": 0, "goalsFor": 1, "shots": 8, "shotsOnTarget": 2, "offside": 1, "fouls": 9, "cards": 2, "result": "Gagné"}], "Burnley": [{"type": "Amical", "opponent": "AJAX amsterdam", "corners": 6, "goalsAgainst": 2, "goalsFor": 1, "shots": 12, "shotsOnTarget": 4, "offside": 1, "fouls": 11, "cards": 1, "result": "Perdu"}, {"type": "Amical", "opponent": "Espanyol", "corners": 7, "goalsAgainst": 2, "goalsFor": 2, "shots": 8, "shotsOnTarget": 3, "offside": 2, "fouls": 9, "cards": 1, "result": "Nul"}, {"type": "Amical", "opponent": "Torino", "corners": 7, "goalsAgainst": 1, "goalsFor": 0, "shots": 12, "shotsOnTarget": 4, "offside": 5, "fouls": 7, "cards": 0, "result": "Perdu"}, {"type": "Amical", "opponent": "Notts county", "corners": 4, "goalsAgainst": 1, "goalsFor": 1, "shots": 12, "shotsOnTarget": 4, "offside": 0, "fouls": 9, "cards": 0, "result": "Nul"}], "west HAM": [{"type": "Amical", "opponent": null, "corners": null, "goalsAgainst": null, "goalsFor": 2, "shots": null, "shotsOnTarget": null, "offside": null, "fouls": null, "cards": null, "result": "Gagné"}, {"type": "Amical", "opponent": "Stevenage(0)", "corners": 6, "goalsAgainst": 0, "goalsFor": 5, "shots": 11, "shotsOnTarget": 7, "offside": 0, "fouls": null, "cards": null, "result": "Gagné"}, {"type": "Amical", "opponent": "Rangers", "corners": 6, "goalsAgainst": 0, "goalsFor": 0, "shots": 7, "shotsOnTarget": 2, "offside": 5, "fouls": 11, "cards": 0, "result": "Nul"}, {"type": "Amical", "opponent": "Magdebourg", "corners": 2, "goalsAgainst": 1, "goalsFor": 1, "shots": 10, "shotsOnTarget": 3, "offside": 3, "fouls": 12, "cards": 1, "result": "Nul"}, {"type": "COUPE", "opponent": "Portsmouth", "corners": 3, "goalsAgainst": 1, "goalsFor": 3, "shots": 12, "shotsOnTarget": 7, "offside": 5, "fouls": 12, "cards": 1, "result": "Gagné"}], "WOLVES": [{"type": "Amical", "opponent": "Maidehnead", "corners": 7, "goalsAgainst": 0, "goalsFor": 1, "shots": 14, "shotsOnTarget": 5, "offside": 0, "fouls": 10, "cards": 0, "result": "Gagné"}, {"type": "Amical", "opponent": "Real Sociedad", "corners": 4, "goalsAgainst": 2, "goalsFor": 1, "shots": 10, "shotsOnTarget": 3, "offside": 4, "fouls": 8, "cards": 0, "result": "Perdu"}, {"type": "Amical", "opponent": "Doncaster", "corners": 6, "goalsAgainst": 0, "goalsFor": 2, "shots": 15, "shotsOnTarget": 8, "offside": 1, "fouls": 9, "cards": 0, "result": "Gagné"}, {"type": "Amical", "opponent": "Racinne Santader", "corners": 2, "goalsAgainst": 0, "goalsFor": 3, "shots": 14, "shotsOnTarget": 5, "offside": 0, "fouls": 18, "cards": 2, "result": "Gagné"}, {"type": "COUPE", "opponent": "Port vale", "corners": 8, "goalsAgainst": 0, "goalsFor": 3, "shots": 16, "shotsOnTarget": 7, "offside": 7, "fouls": 10, "cards": 1, "result": "Gagné"}], "MILAN": [{"type": "Amical", "opponent": "INTER", "corners": 2, "goalsAgainst": 1, "goalsFor": 1, "shots": 7, "shotsOnTarget": 3, "offside": 1, "fouls": 14, "cards": 1, "result": "Nul"}, {"type": "Amical", "opponent": "Chelsea", "corners": 9, "goalsAgainst": 4, "goalsFor": 0, "shots": 5, "shotsOnTarget": 0, "offside": 2, "fouls": 17, "cards": 1, "result": "Perdu"}], "ATALANTA": [{"type": "Amical", "opponent": "Arezzo", "corners": null, "goalsAgainst": 2, "goalsFor": 3, "shots": null, "shotsOnTarget": null, "offside": null, "fouls": null, "cards": null, "result": "Gagné"}, {"type": "Amical", "opponent": "feyenoord", "corners": 3, "goalsAgainst": 2, "goalsFor": 1, "shots": 8, "shotsOnTarget": 4, "offside": 1, "fouls": 14, "cards": 2, "result": "Perdu"}, {"type": "Amical", "opponent": "Schalke04", "corners": 2, "goalsAgainst": 0, "goalsFor": 3, "shots": 6, "shotsOnTarget": 3, "offside": 1, "fouls": 10, "cards": 2, "result": "Gagné"}], "COMO": [{"type": "Amical", "opponent": "Paris FC", "corners": 2, "goalsAgainst": 2, "goalsFor": 2, "shots": null, "shotsOnTarget": null, "offside": null, "fouls": null, "cards": null, "result": "Nul"}, {"type": "Amical", "opponent": "Famaliçao", "corners": 4, "goalsAgainst": 2, "goalsFor": 3, "shots": 9, "shotsOnTarget": 6, "offside": 0, "fouls": 19, "cards": 1, "result": "Gagné"}], "Leverkunsen": [{"type": "Amical", "opponent": "Offenbach", "corners": 8, "goalsAgainst": 1, "goalsFor": 3, "shots": 18, "shotsOnTarget": 8, "offside": 2, "fouls": 11, "cards": 2, "result": "Gagné"}, {"type": "Amical", "opponent": "Racine Genk", "corners": 3, "goalsAgainst": 0, "goalsFor": 4, "shots": 18, "shotsOnTarget": 7, "offside": 2, "fouls": 7, "cards": 0, "result": "Gagné"}, {"type": "Amical", "opponent": "RW Essen", "corners": 5, "goalsAgainst": 0, "goalsFor": 3, "shots": 16, "shotsOnTarget": 5, "offside": 1, "fouls": 12, "cards": 2, "result": "Gagné"}, {"type": "Amical", "opponent": "Seville", "corners": 3, "goalsAgainst": 1, "goalsFor": 2, "shots": 7, "shotsOnTarget": 2, "offside": 1, "fouls": 11, "cards": 2, "result": "Gagné"}], "Freiburg": [{"type": "Amical", "opponent": "Derby County", "corners": null, "goalsAgainst": 1, "goalsFor": 3, "shots": null, "shotsOnTarget": null, "offside": null, "fouls": null, "cards": null, "result": "Gagné"}], "STUTTGART": [{"type": "Amical", "opponent": "offenbach", "corners": 9, "goalsAgainst": 1, "goalsFor": 8, "shots": 30, "shotsOnTarget": 17, "offside": 3, "fouls": 12, "cards": 1, "result": "Gagné"}, {"type": "Amical", "opponent": "paris FC", "corners": null, "goalsAgainst": 2, "goalsFor": 2, "shots": null, "shotsOnTarget": null, "offside": null, "fouls": null, "cards": null, "result": "Nul"}, {"type": "Amical", "opponent": "Everton", "corners": 8, "goalsAgainst": 1, "goalsFor": 3, "shots": 28, "shotsOnTarget": 10, "offside": 0, "fouls": 6, "cards": 0, "result": "Gagné"}], "Hoffenheim": [{"type": "Amical", "opponent": "Freiberg", "corners": null, "goalsAgainst": 0, "goalsFor": 3, "shots": null, "shotsOnTarget": null, "offside": null, "fouls": null, "cards": null, "result": "Gagné"}, {"type": "Amical", "opponent": "Kiel", "corners": 2, "goalsAgainst": 1, "goalsFor": 3, "shots": 10, "shotsOnTarget": 4, "offside": 2, "fouls": 13, "cards": 0, "result": "Gagné"}, {"type": "Amical", "opponent": "karlsrulher", "corners": null, "goalsAgainst": 0, "goalsFor": 3, "shots": null, "shotsOnTarget": null, "offside": null, "fouls": null, "cards": null, "result": "Gagné"}], "Monaco": [{"type": "Amical", "opponent": "SP sporting", "corners": 0, "goalsAgainst": 2, "goalsFor": 0, "shots": 4, "shotsOnTarget": 1, "offside": 1, "fouls": 10, "cards": 1, "result": "Perdu"}, {"type": "Amical", "opponent": "Cercle Bruges", "corners": null, "goalsAgainst": 2, "goalsFor": 2, "shots": null, "shotsOnTarget": null, "offside": null, "fouls": null, "cards": null, "result": "Nul"}, {"type": "Amical", "opponent": "Getafe", "corners": 8, "goalsAgainst": 0, "goalsFor": 1, "shots": 12, "shotsOnTarget": 6, "offside": 9, "fouls": 11, "cards": 0, "result": "Gagné"}, {"type": "Amical", "opponent": "liverpool", "corners": 4, "goalsAgainst": 2, "goalsFor": 3, "shots": 14, "shotsOnTarget": 8, "offside": 2, "fouls": 8, "cards": 1, "result": "Gagné"}], "RENNES": [{"type": "Amical", "opponent": "Club Bruges", "corners": 6, "goalsAgainst": 1, "goalsFor": 2, "shots": 15, "shotsOnTarget": 4, "offside": 3, "fouls": 3, "cards": 1, "result": "Gagné"}, {"type": "Amical", "opponent": "Galatasaray", "corners": 4, "goalsAgainst": 3, "goalsFor": 3, "shots": 20, "shotsOnTarget": 6, "offside": 0, "fouls": 14, "cards": 1, "result": "Nul"}, {"type": "Amical", "opponent": "Brentford", "corners": 6, "goalsAgainst": 4, "goalsFor": 2, "shots": 19, "shotsOnTarget": 10, "offside": 2, "fouls": 9, "cards": 2, "result": "Perdu"}], "LENS": [{"type": "Amical", "opponent": "US boulogne", "corners": null, "goalsAgainst": 1, "goalsFor": 4, "shots": null, "shotsOnTarget": null, "offside": null, "fouls": null, "cards": null, "result": "Gagné"}, {"type": "Amical", "opponent": "Charleroi", "corners": null, "goalsAgainst": 2, "goalsFor": 2, "shots": null, "shotsOnTarget": null, "offside": null, "fouls": null, "cards": null, "result": "Nul"}, {"type": "Amical", "opponent": "Crystal Palace", "corners": null, "goalsAgainst": 0, "goalsFor": 3, "shots": null, "shotsOnTarget": null, "offside": null, "fouls": null, "cards": null, "result": "Gagné"}, {"type": "Amical", "opponent": "villareal", "corners": 3, "goalsAgainst": 1, "goalsFor": 3, "shots": 12, "shotsOnTarget": 4, "offside": 1, "fouls": 9, "cards": 1, "result": "Gagné"}], "BOLOGNE": [{"type": "Amical", "opponent": "Arminia bieleeld", "corners": 2, "goalsAgainst": 4, "goalsFor": 0, "shots": 2, "shotsOnTarget": 1, "offside": 0, "fouls": null, "cards": 2, "result": "Perdu"}, {"type": "Amical", "opponent": "Heidenheim", "corners": 9, "goalsAgainst": 1, "goalsFor": 1, "shots": 18, "shotsOnTarget": 7, "offside": 4, "fouls": 9, "cards": 0, "result": "Nul"}, {"type": "Amical", "opponent": "Iraklis 1908", "corners": 3, "goalsAgainst": 0, "goalsFor": 2, "shots": 9, "shotsOnTarget": 3, "offside": 1, "fouls": 21, "cards": 0, "result": "Gagné"}], "Porto": [{"type": "Amical", "opponent": "Birmingham(1)", "corners": null, "goalsAgainst": 1, "goalsFor": 2, "shots": null, "shotsOnTarget": null, "offside": null, "fouls": null, "cards": null, "result": "Gagné"}, {"type": "Amical", "opponent": "Gil vincente(1)", "corners": 4, "goalsAgainst": 1, "goalsFor": 0, "shots": 11, "shotsOnTarget": 5, "offside": 0, "fouls": 12, "cards": 2, "result": "Perdu"}, {"type": "Amical", "opponent": "Toreense", "corners": 4, "goalsAgainst": 0, "goalsFor": 1, "shots": 12, "shotsOnTarget": 4, "offside": 0, "fouls": 13, "cards": 3, "result": "Gagné"}, {"type": "League", "opponent": "Alverca", "corners": 7, "goalsAgainst": 0, "goalsFor": 2, "shots": 10, "shotsOnTarget": 4, "offside": 0, "fouls": 13, "cards": 0, "result": "Gagné"}], "ARsenal": [{"type": "Amical", "opponent": "gérone", "corners": 4, "goalsAgainst": 1, "goalsFor": 4, "shots": 12, "shotsOnTarget": 5, "offside": 0, "fouls": 11, "cards": 0, "result": "Gagné"}, {"type": "Amical", "opponent": "Betis", "corners": 2, "goalsAgainst": 3, "goalsFor": 1, "shots": 9, "shotsOnTarget": 2, "offside": 4, "fouls": 13, "cards": 1, "result": "Perdu"}, {"type": "COUPE", "opponent": "Dortmund", "corners": 8, "goalsAgainst": 3, "goalsFor": 2, "shots": 14, "shotsOnTarget": 7, "offside": 5, "fouls": 17, "cards": 1, "result": "Perdu"}], "ASTON VILLA": [{"type": "Amical", "opponent": "walsall", "corners": 4, "goalsAgainst": 0, "goalsFor": 5, "shots": 5, "shotsOnTarget": 5, "offside": 0, "fouls": null, "cards": 0, "result": "Gagné"}, {"type": "Amical", "opponent": "FC Porto", "corners": 4, "goalsAgainst": 2, "goalsFor": 1, "shots": 5, "shotsOnTarget": 2, "offside": 0, "fouls": 10, "cards": 1, "result": "Perdu"}, {"type": "Amical", "opponent": "Real Sociedad", "corners": 3, "goalsAgainst": 4, "goalsFor": 2, "shots": 6, "shotsOnTarget": 3, "offside": 1, "fouls": 4, "cards": 1, "result": "Perdu"}, {"type": "Amical", "opponent": "BG Pathum UTD", "corners": 8, "goalsAgainst": 1, "goalsFor": 3, "shots": 17, "shotsOnTarget": 4, "offside": 0, "fouls": 6, "cards": 0, "result": "Gagné"}, {"type": "Amical", "opponent": "Bayern Munich", "corners": 3, "goalsAgainst": 2, "goalsFor": 1, "shots": 8, "shotsOnTarget": 3, "offside": 0, "fouls": 9, "cards": 0, "result": "Perdu"}]};
+const TEAM_ORDER = ["NEC", "Trabzonspor", "Besiktas", "KRasnodar", "LOKOMOTIV", "Twente", "Bournemouth", "BENFICA", "GETAFE", "Betis", "VILLARREAL", "SUNDERLAND", "Burnley", "west HAM", "WOLVES", "MILAN", "ATALANTA", "COMO", "Leverkunsen", "Freiburg", "STUTTGART", "Hoffenheim", "Monaco", "RENNES", "LENS", "BOLOGNE", "Porto", "ARsenal", "ASTON VILLA"];
+const DISPLAY_NAME = {"NEC": "NEC", "Trabzonspor": "Trabzonspor", "Besiktas": "Beşiktaş", "KRasnodar": "Krasnodar", "LOKOMOTIV": "Lokomotiv", "Twente": "Twente", "Bournemouth": "Bournemouth", "BENFICA": "Benfica", "GETAFE": "Getafe", "Betis": "Betis", "VILLARREAL": "Villarreal", "SUNDERLAND": "Sunderland", "Burnley": "Burnley", "west HAM": "West Ham", "WOLVES": "Wolves", "MILAN": "Milan", "ATALANTA": "Atalanta", "COMO": "Como", "Leverkunsen": "Leverkusen", "Freiburg": "Freiburg", "STUTTGART": "Stuttgart", "Hoffenheim": "Hoffenheim", "Monaco": "Monaco", "RENNES": "Rennes", "LENS": "Lens", "BOLOGNE": "Bologne", "Porto": "Porto", "ARsenal": "Arsenal", "ASTON VILLA": "Aston Villa"};
+const TYPE_OPTIONS = ['League', 'COUPE', 'EUROPA', 'CONFERENCE', 'Amical'];
+const RESULT_OPTIONS = ['Gagné', 'Nul', 'Perdu'];
+const FIELD_DEFS = [
+  { key: 'goalsFor', label: 'Buts marqués' },
+  { key: 'goalsAgainst', label: 'Buts encaissés' },
+  { key: 'corners', label: 'Corners' },
+  { key: 'shots', label: 'Tirs total' },
+  { key: 'shotsOnTarget', label: 'Tirs cadrés' },
+  { key: 'offside', label: 'Hors-jeu' },
+  { key: 'fouls', label: 'Fautes' },
+  { key: 'cards', label: 'Cartons' },
+];
+const AXES = [
+  { key: 'attaque', label: 'Attaque', icon: '⚡', metric: s => s.goalsFor },
+  { key: 'defense', label: 'Défense', icon: '🛡', metric: s => s.goalsAgainst, invert: true },
+  { key: 'precision', label: 'Précision', icon: '🎯', metric: s => s.precision },
+  { key: 'creation', label: 'Création', icon: '📈', metric: s => s.corners + s.shots },
+  { key: 'discipline', label: 'Discipline', icon: '⚖', metric: s => s.fouls + s.cards * 3, invert: true },
+  { key: 'forme', label: 'Forme', icon: '🚩', metric: s => s.winRate },
+];
+
+let state = { teams: [], matches: {}, selectedTeam: null, tab: 'saisie', showAddTeam: false, showQuickPaste: false, rankMetric: 'winRate' };
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function initials(name) {
+  const d = DISPLAY_NAME[name] || name;
+  return d.slice(0, 2).toUpperCase();
+}
+function avg(arr) {
+  if (!arr.length) return 0;
+  return arr.reduce((a, b) => a + (Number(b) || 0), 0) / arr.length;
+}
+function computeStats(matches) {
+  const played = matches.length;
+  const wins = matches.filter(m => m.result === 'Gagné').length;
+  const draws = matches.filter(m => m.result === 'Nul').length;
+  const losses = matches.filter(m => m.result === 'Perdu').length;
+  const winRate = played ? (wins / played) * 100 : 0;
+  const stats = { played, wins, draws, losses, winRate };
+  FIELD_DEFS.forEach(f => { stats[f.key] = avg(matches.map(m => m[f.key])); });
+  stats.precision = stats.shots > 0 ? (stats.shotsOnTarget / stats.shots) * 100 : 0;
+  stats.goalDiff = stats.goalsFor - stats.goalsAgainst;
+  return stats;
+}
+function scale(value, min, max, invert) {
+  if (max === min) return 50;
+  let v = ((value - min) / (max - min)) * 100;
+  if (invert) v = 100 - v;
+  return Math.max(4, Math.min(100, v));
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem('carsenal_state_v1');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.teams) && parsed.matches) {
+        state.teams = parsed.teams;
+        state.matches = parsed.matches;
+        state.selectedTeam = parsed.teams[0];
+        return;
+      }
+    }
+  } catch (e) {}
+  state.teams = TEAM_ORDER.slice();
+  state.matches = {};
+  TEAM_ORDER.forEach(id => {
+    state.matches[id] = (SEED_DATA[id] || []).map((m, i) => ({ ...m, id: id + '-seed-' + i }));
+  });
+  state.selectedTeam = TEAM_ORDER[0];
+  persist();
+}
+function persist() {
+  try {
+    localStorage.setItem('carsenal_state_v1', JSON.stringify({ teams: state.teams, matches: state.matches }));
+  } catch (e) {}
+}
+function toast(msg) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 1800);
+}
+
+function allStats() {
+  const out = {};
+  state.teams.forEach(t => { out[t] = computeStats(state.matches[t] || []); });
+  return out;
+}
+function axisRanges(stats) {
+  const ranges = {};
+  AXES.forEach(ax => {
+    const values = state.teams.map(t => ax.metric(stats[t] || {}));
+    ranges[ax.key] = { min: Math.min(...values, 0), max: Math.max(...values, 1) };
+  });
+  return ranges;
+}
+
+function setTab(tab) { state.tab = tab; render(); }
+function selectTeam(t) { state.selectedTeam = t; render(); }
+function toggleAddTeam(v) { state.showAddTeam = v; render(); }
+function toggleQuickPaste() { state.showQuickPaste = !state.showQuickPaste; render(); }
+function setRankMetric(m) { state.rankMetric = m; render(); }
+
+function submitAddTeam() {
+  const input = document.getElementById('newTeamInput');
+  const name = (input.value || '').trim();
+  if (!name) return;
+  if (state.teams.includes(name)) { toast('Équipe déjà présente'); return; }
+  state.teams.push(name);
+  state.matches[name] = [];
+  state.selectedTeam = name;
+  state.showAddTeam = false;
+  persist();
+  render();
+  toast('Équipe ajoutée');
+}
+
+function applyQuickPaste() {
+  const val = document.getElementById('qpText').value || '';
+  const parts = val.split(',').map(p => p.trim());
+  if (parts.length < 11) { toast('Format incomplet (11 valeurs attendues)'); return; }
+  const [opponent, type, goalsFor, goalsAgainst, corners, shots, shotsOnTarget, offside, fouls, cards, result] = parts;
+  document.getElementById('f_opponent').value = opponent;
+  document.getElementById('f_type').value = TYPE_OPTIONS.find(t => t.toLowerCase() === type.toLowerCase()) || 'League';
+  document.getElementById('f_result').value = RESULT_OPTIONS.find(r => r.toLowerCase() === result.toLowerCase()) || 'Gagné';
+  document.getElementById('f_goalsFor').value = goalsFor;
+  document.getElementById('f_goalsAgainst').value = goalsAgainst;
+  document.getElementById('f_corners').value = corners;
+  document.getElementById('f_shots').value = shots;
+  document.getElementById('f_shotsOnTarget').value = shotsOnTarget;
+  document.getElementById('f_offside').value = offside;
+  document.getElementById('f_fouls').value = fouls;
+  document.getElementById('f_cards').value = cards;
+  state.showQuickPaste = false;
+  render();
+  toast('Formulaire rempli — vérifie puis enregistre');
+}
+
+function submitMatch(e) {
+  e.preventDefault();
+  const opponent = document.getElementById('f_opponent').value.trim();
+  if (!opponent) { toast('Ajoute un adversaire'); return; }
+  const match = {
+    id: state.selectedTeam + '-' + Date.now(),
+    type: document.getElementById('f_type').value,
+    opponent,
+    goalsFor: Number(document.getElementById('f_goalsFor').value) || 0,
+    goalsAgainst: Number(document.getElementById('f_goalsAgainst').value) || 0,
+    corners: Number(document.getElementById('f_corners').value) || 0,
+    shots: Number(document.getElementById('f_shots').value) || 0,
+    shotsOnTarget: Number(document.getElementById('f_shotsOnTarget').value) || 0,
+    offside: Number(document.getElementById('f_offside').value) || 0,
+    fouls: Number(document.getElementById('f_fouls').value) || 0,
+    cards: Number(document.getElementById('f_cards').value) || 0,
+    result: document.getElementById('f_result').value,
+  };
+  state.matches[state.selectedTeam] = [match, ...(state.matches[state.selectedTeam] || [])];
+  persist();
+  render();
+  toast('Match enregistré');
+}
+function deleteMatch(teamId, matchId) {
+  state.matches[teamId] = (state.matches[teamId] || []).filter(m => m.id !== matchId);
+  persist();
+  render();
+}
+
+function renderChips() {
+  return state.teams.map(t =>
+    `<button class="chip ${t === state.selectedTeam ? 'active' : ''}" onclick="selectTeam('${esc(t)}')">${esc(DISPLAY_NAME[t] || t)}</button>`
+  ).join('') + `<button class="chip-add" onclick="toggleAddTeam(true)">+</button>`;
+}
+
+function renderAddTeamModal() {
+  if (!state.showAddTeam) return '';
+  return `<div class="modal-bg" onclick="toggleAddTeam(false)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-head"><div class="disp modal-title">Nouvelle équipe</div>
+      <button class="modal-close" onclick="toggleAddTeam(false)">✕</button></div>
+      <input id="newTeamInput" class="input" placeholder="Nom de l'équipe" />
+      <div style="height:12px"></div>
+      <button class="btn-mini" style="background:#E3A73C;color:#1A1408;" onclick="submitAddTeam()">Ajouter</button>
+    </div>
+  </div>`;
+}
+
+function renderSaisie() {
+  const recent = (state.matches[state.selectedTeam] || []).slice(0, 6);
+  return `
+    <div class="disp section-title">Nouveau match — ${esc(DISPLAY_NAME[state.selectedTeam] || state.selectedTeam)}</div>
+    <button type="button" class="btn-ghost" onclick="toggleQuickPaste()">${state.showQuickPaste ? '▾' : '▸'}  Coller les stats d'un match (demande-les moi dans le chat)</button>
+    ${state.showQuickPaste ? `
+    <div class="qp-box">
+      <div class="qp-hint">Demande-moi : "stats [équipe] vs [adversaire]". Format :<br/>
+      <b>Adversaire, Type, BM, BE, Corners, Tirs, TirsCadrés, HorsJeu, Fautes, Cartons, Résultat</b><br/>Colle la ligne ↓</div>
+      <textarea id="qpText" class="input" rows="2" placeholder="Chelsea, League, 2, 1, 6, 14, 6, 2, 11, 2, Gagné" style="margin-bottom:8px;resize:vertical;"></textarea>
+      <button type="button" class="btn-mini" onclick="applyQuickPaste()">Remplir le formulaire</button>
+    </div>` : ''}
+    <form onsubmit="submitMatch(event)">
+      <div class="row2">
+        <select id="f_type" class="input">${TYPE_OPTIONS.map(o => `<option value="${o}">${o}</option>`).join('')}</select>
+        <select id="f_result" class="input">${RESULT_OPTIONS.map(o => `<option value="${o}">${o}</option>`).join('')}</select>
+      </div>
+      <div class="field"><input id="f_opponent" class="input" placeholder="Adversaire" /></div>
+      <div class="grid2">
+        ${FIELD_DEFS.map(f => `<div><label class="label">${f.label}</label><input id="f_${f.key}" type="number" inputmode="numeric" class="input" placeholder="0" /></div>`).join('')}
+      </div>
+      <button type="submit" class="btn-primary">💾 Enregistrer le match</button>
+    </form>
+    ${recent.length ? `<div style="margin-top:26px;">
+      <div style="font-size:12px;color:#90A192;margin-bottom:10px;letter-spacing:0.5px;">DERNIERS MATCHS</div>
+      ${recent.map(m => renderTicket(m)).join('')}
+    </div>` : ''}
+  `;
+}
+
+function renderTicket(m) {
+  const edge = m.result === 'Gagné' ? '#E3A73C' : m.result === 'Nul' ? '#7C9184' : '#C4574B';
+  return `<div class="ticket" style="border-left:4px solid ${edge};">
+    <div class="op"><div class="nm">${esc(m.opponent)}</div><div class="sub">${esc(m.type)} · ${esc(m.result)}</div></div>
+    <div class="score">${m.goalsFor}-${m.goalsAgainst}</div>
+    <button class="del" onclick="deleteMatch('${esc(state.selectedTeam)}','${esc(m.id)}')">🗑</button>
+  </div>`;
+}
+
+function renderProfil() {
+  const stats = allStats();
+  const t = state.selectedTeam;
+  const s = stats[t];
+  if (!s || s.played === 0) {
+    return `<div class="disp section-title" style="font-size:18px;">${esc(DISPLAY_NAME[t] || t)}</div>
+    <div class="empty">Aucun match enregistré pour cette équipe. Ajoute-en un dans l'onglet Saisie.</div>`;
+  }
+  const ranges = axisRanges(stats);
+  const radar = AXES.map(ax => {
+    const raw = ax.metric(s);
+    const { min, max } = ranges[ax.key];
+    return { ...ax, value: Math.round(scale(raw, min, max, ax.invert)) };
+  });
+  const strengths = [...radar].filter(d => d.value >= 62).sort((a, b) => b.value - a.value).slice(0, 3);
+  return `
+    <div class="disp section-title" style="font-size:18px;margin-bottom:4px;">${esc(DISPLAY_NAME[t] || t)}</div>
+    <div style="font-size:12px;color:#90A192;margin-bottom:14px;">${s.played} match${s.played > 1 ? 's' : ''} · ${s.wins}V ${s.draws}N ${s.losses}D</div>
+    <div style="background:#16241B;border:1px solid #2C3E30;border-radius:16px;padding:14px;margin-bottom:16px;">
+      <div style="font-size:11px;color:#90A192;margin-bottom:10px;">PROFIL D'ÉQUIPE</div>
+      ${radar.map(r => `<div class="barwrap">
+        <div class="bhead"><span>${r.icon} ${r.label}</span><span>${r.value}</span></div>
+        <div class="bartrack"><div class="barfill" style="width:${r.value}%;"></div></div>
+      </div>`).join('')}
+    </div>
+    ${strengths.length ? `<div style="margin-bottom:16px;">
+      <div style="font-size:12px;color:#90A192;margin-bottom:8px;letter-spacing:0.5px;">POINTS FORTS</div>
+      ${strengths.map(st => `<div class="strength-row"><span class="ic">${st.icon}</span><span class="nm">${st.label}</span><span class="vl">${st.value}</span></div>`).join('')}
+    </div>` : ''}
+    <div class="statgrid">
+      <div class="statcard"><div class="lb">Taux de victoire</div><div class="vl">${s.winRate.toFixed(0)}%</div></div>
+      <div class="statcard"><div class="lb">Diff. de buts / match</div><div class="vl">${s.goalDiff >= 0 ? '+' : ''}${s.goalDiff.toFixed(1)}</div></div>
+      <div class="statcard"><div class="lb">Buts marqués / match</div><div class="vl">${s.goalsFor.toFixed(1)}</div></div>
+      <div class="statcard"><div class="lb">Buts encaissés / match</div><div class="vl">${s.goalsAgainst.toFixed(1)}</div></div>
+      <div class="statcard"><div class="lb">Corners / match</div><div class="vl">${s.corners.toFixed(1)}</div></div>
+      <div class="statcard"><div class="lb">Précision tirs</div><div class="vl">${s.precision.toFixed(0)}%</div></div>
+    </div>
+  `;
+}
+
+function renderClassement() {
+  const stats = allStats();
+  const withData = state.teams.filter(t => (state.matches[t] || []).length > 0);
+  const metricFns = {
+    winRate: s => s.winRate, goalsFor: s => s.goalsFor, goalsAgainst: s => -s.goalsAgainst,
+    corners: s => s.corners, precision: s => s.precision, discipline: s => -(s.fouls + s.cards * 3),
+  };
+  const fn = metricFns[state.rankMetric];
+  const ranked = [...withData].sort((a, b) => fn(stats[b]) - fn(stats[a]));
+  const metrics = [
+    { k: 'winRate', l: 'Victoires' }, { k: 'goalsFor', l: 'Attaque' }, { k: 'goalsAgainst', l: 'Défense' },
+    { k: 'corners', l: 'Corners' }, { k: 'precision', l: 'Précision' }, { k: 'discipline', l: 'Discipline' },
+  ];
+  const chartTeams = ranked.slice(0, 8);
+  const rawFns = {
+    winRate: s => s.winRate, goalsFor: s => s.goalsFor, goalsAgainst: s => s.goalsAgainst,
+    corners: s => s.corners, precision: s => s.precision, discipline: s => s.fouls + s.cards * 3,
+  };
+  const chartVals = chartTeams.map(t => rawFns[state.rankMetric](stats[t]));
+  const maxVal = Math.max(...chartVals, 1);
+  return `
+    <div class="disp section-title" style="font-size:16px;">Classement de tes équipes</div>
+    <div class="rankchips">${metrics.map(o => `<button class="rankchip ${state.rankMetric === o.k ? 'active' : ''}" onclick="setRankMetric('${o.k}')">${o.l}</button>`).join('')}</div>
+    ${ranked.length === 0 ? `<div class="empty">Ajoute des matchs pour voir un classement.</div>` : `
+    <div style="background:#16241B;border:1px solid #2C3E30;border-radius:16px;padding:12px;margin-bottom:14px;">
+      ${chartTeams.map((t, i) => `<div class="barwrap">
+        <div class="bhead"><span>${esc(DISPLAY_NAME[t] || t)}</span><span>${chartVals[i].toFixed(1)}</span></div>
+        <div class="bartrack"><div class="barfill" style="width:${Math.max(4, (chartVals[i] / maxVal) * 100)}%;"></div></div>
+      </div>`).join('')}
+    </div>
+    ${ranked.map((t, i) => {
+      const s = stats[t];
+      const val = state.rankMetric === 'winRate' ? s.winRate.toFixed(0) + '%'
+        : state.rankMetric === 'goalsFor' ? s.goalsFor.toFixed(1) + ' bm'
+        : state.rankMetric === 'goalsAgainst' ? s.goalsAgainst.toFixed(1) + ' be'
+        : state.rankMetric === 'corners' ? s.corners.toFixed(1)
+        : state.rankMetric === 'precision' ? s.precision.toFixed(0) + '%'
+        : (s.fouls + s.cards * 3).toFixed(0) + ' pts';
+      return `<button class="rankrow" onclick="selectTeam('${esc(t)}');setTab('profil')">
+        <span class="pos">${i + 1}</span><span class="badge">${initials(t)}</span>
+        <span class="nm">${esc(DISPLAY_NAME[t] || t)}</span><span class="vl">${val}</span>
+      </button>`;
+    }).join('')}
+    `}
+  `;
+}
+
+function render() {
+  const app = document.getElementById('app');
+  const tabContent = state.tab === 'saisie' ? renderSaisie() : state.tab === 'profil' ? renderProfil() : renderClassement();
+  app.innerHTML = `
+    <div class="topbar">
+      <div class="disp brand">CAR<span class="accent">SENAL</span></div>
+      <div class="subbrand">CARNET DE MATCH</div>
+    </div>
+    <div class="chips">${renderChips()}</div>
+    ${renderAddTeamModal()}
+    <div class="content">${tabContent}</div>
+    <div id="toast" class="toast" style="display:none;"></div>
+    <div class="bottomnav">
+      <button class="navbtn ${state.tab === 'saisie' ? 'active' : ''}" onclick="setTab('saisie')">Saisie</button>
+      <button class="navbtn ${state.tab === 'profil' ? 'active' : ''}" onclick="setTab('profil')">Profil</button>
+      <button class="navbtn ${state.tab === 'classement' ? 'active' : ''}" onclick="setTab('classement')">Classement</button>
+    </div>
+  `;
+}
+
+load();
+render();
+</script>
+</body>
+</html>
